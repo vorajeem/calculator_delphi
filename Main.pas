@@ -4,7 +4,7 @@ interface
 
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
-  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls;
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls, System.Math;
 
 type
   TfrmCalculator = class(TForm)
@@ -72,21 +72,6 @@ begin
 end;
 
 
-procedure calculateSum(strvalueA, strvalueB: string);
-begin
-
-    errorChecking(strvalueA, strvalueB);
-    if (boolValid) then
-    begin
-      intSum := intValueA + intValueB;
-      intDiff := intValueA - intValueB;
-    end
-    else
-    begin
-      ShowMessage('At least one of the values are invalid');
-    end;
-
-end;
 
 
 
@@ -119,6 +104,7 @@ begin
     2:   //division
     begin
       result := firstValue/secondValue ;
+      result := RoundTo(result, -2);
       // TODO:  round OFF
       description:='Division';
      frmCalculator.Color := clSkyBlue;
@@ -128,8 +114,6 @@ begin
       result := firstValue * secondValue;
       description:='Multiplication';
       frmCalculator.Color := clPurple;
-
-
     end;
 
     else
