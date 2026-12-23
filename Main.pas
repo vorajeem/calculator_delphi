@@ -4,26 +4,33 @@ interface
 
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
-  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls;
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls;
 
 type
-  TForm1 = class(TForm)
-    btnAdd: TButton;
+  TfrmCalculator = class(TForm)
     edtValue1: TEdit;
-    lblAdd: TLabel;
+    lblFirstNumber: TLabel;
     edtValue2: TEdit;
-    Label1: TLabel;
+    lblSecondNumber: TLabel;
     lblSum: TLabel;
-    procedure btnAddClick(Sender: TObject);
+    lblResultCaption: TLabel;
+    btnCalculate: TButton;
+    rdgOperation: TRadioGroup;
+    lblResultValue: TLabel;
+    pnlHeading: TPanel;
+    Label1: TLabel;
+    pnlOperatorName: TPanel;
+    procedure btnCalculateClick(Sender: TObject);
   private
     { Private declarations }
+
   public
     { Public declarations }
   end;
 
 var
-  Form1: TForm1;
-  intValueA, intValueB, intSum: integer;
+  frmCalculator: TfrmCalculator;
+  intValueA, intValueB, intSum, intDiff: integer;
   boolValid: boolean ;
 implementation
 
@@ -31,48 +38,107 @@ implementation
 
 
 
-procedure TForm1.btnAddClick(Sender: TObject);
+
+
+procedure errorChecking(strvalueA, strvalueB: string);
 begin
-    boolValid := true;
+           boolValid := true;
 // added error checking
-    if TryStrToInt(edtValue1.Text,intValueA) then
+    if TryStrToInt(strvalueA,intValueA) then
     begin
 //      ShowMessage('Valid No:' + IntToStr(intValueA));
-      intValueA := StrToInt(edtValue1.Text);
+      intValueA := StrToInt(strvalueA);
 
     end
     else
     begin
-           ShowMessage('Invalid A value');
+//           ShowMessage('Invalid A value');
            boolValid := false;
     end;
 
 
-    if TryStrToInt(edtValue2.Text, intValueB) then
+    if TryStrToInt(strvalueB, intValueB) then
     begin
 //        ShowMessage('Valid No. ' + IntToStr(intValueB));
-        intValueB :=StrToInt(edtValue2.Text);
+        intValueB :=StrToInt(strvalueB);
     end
     else
     begin
-         ShowMessage('Invalid B value');
+//         ShowMessage('Invalid B value');
          boolValid := false;
     end;
+//    lblSum.Caption := 'X';
+//
+end;
 
 
+procedure calculateSum(strvalueA, strvalueB: string);
+begin
+
+    errorChecking(strvalueA, strvalueB);
     if (boolValid) then
     begin
       intSum := intValueA + intValueB;
+      intDiff := intValueA - intValueB;
     end
     else
     begin
       ShowMessage('At least one of the values are invalid');
     end;
 
+end;
 
-    lblSum.Caption := IntToStr(intSum);
 
 
+procedure TfrmCalculator.btnCalculateClick(Sender: TObject);
+var
+    firstValue, secondValue,result: Double;
+    index: integer;
+    description: string;
+begin
+    firstValue:= StrToFloat(edtValue1.Text);
+    secondValue:= StrToFloat(edtValue2.Text);
+    index:= rdgOperation.ItemIndex;
+
+//    lblResultValue.Caption:= IntToStr(index);
+    case rdgOperation.ItemIndex of
+    0: //addition
+    begin
+      result := firstValue + secondValue;
+     description :='Addition';
+     frmCalculator.Color := clMoneyGreen;
+    end;
+
+    1: // subtraction
+    begin
+      result := firstValue - secondValue;
+      description:='Subtraction';
+      frmCalculator.Color := clRed;
+    end;
+
+    2:   //division
+    begin
+      result := firstValue/secondValue ;
+      // TODO:  round OFF
+      description:='Division';
+     frmCalculator.Color := clSkyBlue;
+    end;
+    3:      // multiplication
+    begin
+      result := firstValue * secondValue;
+      description:='Multiplication';
+      frmCalculator.Color := clPurple;
+
+
+    end;
+
+    else
+      ShowMessage('Nothing selected');
+    end;
+    lblResultValue.Caption:= FloatToStr(result);
+    pnlOperatorName.Color:= clGradientInactiveCaption; // clGray; //
+    pnlOperatorName.Caption := description + ' operation';
+    pnlHeading.Color := clGradientActiveCaption;
 end;
 
 end.
